@@ -43,7 +43,7 @@ module "github_actions_role" {
   description       = "Assumed by GitHub Actions in ${var.github_org}/${var.github_repo}"
   oidc_provider_arn = local.oidc_provider_arn
   github            = local.github
-  subjects          = ["*"]
+  subjects          = ["ref:refs/heads/main"]
 }
 
 # The role can't change anything itself. It can only use the app's Terraform state

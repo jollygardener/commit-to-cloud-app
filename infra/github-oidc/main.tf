@@ -55,8 +55,9 @@ resource "aws_iam_role_policy" "github_actions_role" {
     Version = "2012-10-17"
     Statement = [
       { Sid = "AssumeTerraformDeployRole", Effect = "Allow", Action = "sts:AssumeRole", Resource = local.deploy_role_arn },
-      { Sid = "ListAppState", Effect = "Allow", Action = "s3:ListBucket", Resource = local.state_bucket_arn,
-      Condition = { StringLike = { "s3:prefix" = ["app/*", "env:/*"] } } },
+      # No s3:prefix condition: S3 HeadObject carries no prefix, so a condition made a missing state file
+      # return 403 instead of 404, and the first `terraform init` failed.
+      { Sid = "ListAppState", Effect = "Allow", Action = "s3:ListBucket", Resource = local.state_bucket_arn },
       { Sid = "UseAppState", Effect = "Allow", Action = ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"], Resource = "${local.state_bucket_arn}/app/*" },
     ]
   })
